@@ -144,8 +144,10 @@
 
   function buildAtlasCover(){
     var el=document.createElement('section');
+    el.id='pyq-atlas-export-cover';
     el.setAttribute('aria-hidden','true');
-    el.style.cssText='position:fixed;left:-10000px;top:0;width:794px;height:1123px;box-sizing:border-box;background:#fafaf7;color:#20211e;font-family:Arial,sans-serif;padding:86px 90px 64px;z-index:-1;overflow:hidden';
+    /* Keep it out of the visible paper viewer. html2canvas reveals it only in its cloned export document. */
+    el.style.cssText='position:fixed;left:0;top:0;width:794px;height:1123px;box-sizing:border-box;background:#fafaf7;color:#20211e;font-family:Arial,sans-serif;padding:86px 90px 64px;z-index:-1;visibility:hidden;overflow:hidden;pointer-events:none';
     el.innerHTML=
       '<div style="text-align:center;padding-top:58px">'+
         '<img data-cover-logo src="/icons/pyq-atlas-source-1920x1920.png" alt="" style="width:92px;height:92px;object-fit:contain;border-radius:18px;display:block;margin:0 auto 20px">'+
@@ -188,7 +190,7 @@
         });
       }
       if(!logo.naturalWidth)throw new Error('Cover logo is unavailable');
-      var canvas=await html2canvas(cover,{scale:2,backgroundColor:'#fafaf7',useCORS:true,logging:false,width:794,height:1123,windowWidth:794});
+      var canvas=await html2canvas(cover,{scale:2,backgroundColor:'#fafaf7',useCORS:true,logging:false,width:794,height:1123,windowWidth:794,onclone:function(clonedDoc){var cloned=clonedDoc.getElementById('pyq-atlas-export-cover');if(cloned){cloned.style.visibility='visible';cloned.style.zIndex='1';cloned.style.left='0';cloned.style.top='0';}}});
       pdf.addImage(canvas.toDataURL('image/jpeg',.96),'JPEG',0,0,595.28,841.89,undefined,'FAST');
       /* Preserve the two clickable destinations from the supplied cover sample. */
       pdf.link(68.25,783.75,118.5,18.75,{url:'https://2nd-prof-grind.vercel.app/'});
