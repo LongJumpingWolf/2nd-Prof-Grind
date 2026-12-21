@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#00173c">
+<title>College Papers — PYQ Atlas</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#00173c;--ink:#17243a;--muted:#68758a;--line:#dce3ec;--paper:#f6f8fb;--accent:#167c72}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:18px max(20px,calc((100vw - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}.brand img{width:42px;height:42px;object-fit:contain}.brand strong{font-family:Fraunces,serif;font-size:22px}.brand small{display:block;color:#b9c7df;font-size:11px;margin-top:2px}
+.back{color:#dce8ff;text-decoration:none;font-size:13px;border:1px solid #526783;padding:9px 13px;border-radius:999px}
+main{max-width:1120px;margin:0 auto;padding:42px 22px 70px}
+.eyebrow{text-transform:uppercase;letter-spacing:.13em;color:var(--accent);font-size:11px;font-weight:700}
+h1{font:600 clamp(30px,5vw,44px) Fraunces,serif;margin:8px 0 10px}.intro{color:var(--muted);max-width:650px;line-height:1.65;margin:0 0 30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:16px}
+.college{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;min-height:236px;padding:22px 18px 18px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 24px #14294a0a;transition:transform .18s,border-color .18s;overflow:hidden}
+.college.available{cursor:pointer;text-decoration:none;color:inherit}.college.available:hover{transform:translateY(-3px);border-color:#70b6ad}
+.college.disabled{filter:grayscale(1);opacity:.52;cursor:not-allowed}
+.logo-box{width:112px;height:112px;border-radius:24px;background:#f5f7fa;border:1px solid #e8edf3;display:grid;place-items:center;padding:13px}
+.logo-box img{width:100%;height:100%;object-fit:contain}
+.college h2{font-size:15px;line-height:1.35;margin:0;font-weight:700}.college p{font-size:11px;color:var(--muted);margin:0;line-height:1.45}
+.status{margin-top:auto;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:#e8f5f2;border-radius:999px;padding:6px 10px}
+.disabled .status{color:#657080;background:#edf0f4}
+.arrow{position:absolute;right:17px;top:16px;color:#6c9f98;font-size:18px}
+.note{margin-top:24px;color:#748094;font-size:12px;line-height:1.6}
+@media(max-width:520px){main{padding:30px 16px 50px}header{padding:14px 16px}.brand strong{font-size:19px}.college{min-height:220px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><img src="/icons/icon-256x256.png" alt=""><div><strong>PYQ Atlas</strong><small>COLLEGE PAPER LIBRARY</small></div></div><a class="back" href="/">← Back to Atlas</a></header>
+<main>
+<div class="eyebrow">Past papers · Term exams · Practicals</div>
+<h1>Choose your college</h1>
+<p class="intro">Browse college-specific question papers by academic year and examination term, with theory and practical material in one place.</p>
+<section class="grid" aria-label="Colleges">
+<a class="college available" href="/native/paper-bank.html" aria-label="Open LTMMC papers">
+<span class="arrow">↗</span><span class="logo-box"><img src="https://upload.wikimedia.org/wikipedia/en/e/e4/Ltmmc_and_gh_logo.png" alt="LTMMC and General Hospital logo"></span>
+<h2>LTMMC &amp; General Hospital</h2><p>Sion, Mumbai</p><span class="status">Available · 38 papers</span>
+</a>
+<div class="college disabled" aria-disabled="true"><span class="logo-box"><img src="https://upload.wikimedia.org/wikipedia/commons/f/fc/Logo_gsmc_my_creation.png" alt="Seth GS Medical College logo"></span><h2>Seth GS Medical College (KEM)</h2><p>Mumbai</p><span class="status">Coming soon</span></div>
+<div class="college disabled" aria-disabled="true"><span class="logo-box"><img src="https://gmcjjh.edu.in/wp-content/themes/wk-medical-theme/front_assets/images/logo.png" alt="Grant Medical College logo"></span><h2>Grant Government Medical College &amp; Sir JJ</h2><p>Mumbai</p><span class="status">Coming soon</span></div>
+<div class="college disabled" aria-disabled="true"><span class="logo-box"><img src="https://tnmcnair.edu.in/wp-content/themes/wk-medical-theme/front_assets/images/header/logoheader.png" alt="TNMC and BYL Nair logo"></span><h2>Topiwala National Medical College &amp; BYL Nair</h2><p>Mumbai</p><span class="status">Coming soon</span></div>
+</section>
+<p class="note">Only LTMMC papers are currently available in this library. Other colleges are intentionally disabled until their papers are added.</p>
+</main>
+</body>
+</html>
