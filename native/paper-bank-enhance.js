@@ -165,7 +165,7 @@
         if(i)pdf.addPage();
         pdf.addImage(c.toDataURL('image/jpeg',.78),'JPEG',0,0,595.28,841.89,undefined,'FAST');
       }
-      var lab=(a.querySelector('.pb-tab')||{}).innerText||'paper',safe=lab.replace(/\\s+/g,'-').replace(/[^a-z0-9-]/gi,'').slice(0,70);
+      var lab=(a.querySelector('.pb-tab')||{}).innerText||'paper',safe=lab.replace(/\s+/g,'-').replace(/[^a-z0-9-]/gi,'').slice(0,70);
       pdf.save('LTMMC-'+(safe||'paper')+'.pdf');
       b.textContent='Downloaded';
       setTimeout(function(){b.textContent=original;b.disabled=false},1800);
