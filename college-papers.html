@@ -2,52 +2,45 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#00173c">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FAFAF7">
+<meta name="description" content="College-specific medical past papers, term exams and practicals in PYQ Atlas.">
 <title>College Papers — PYQ Atlas</title>
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--navy:#00173c;--ink:#17243a;--muted:#68758a;--line:#dce3ec;--paper:#f6f8fb;--accent:#167c72}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Arial,sans-serif}
-header{background:var(--navy);color:#fff;padding:18px max(20px,calc((100vw - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
-.brand{display:flex;align-items:center;gap:12px}.brand img{width:42px;height:42px;object-fit:contain}.brand strong{font-family:Fraunces,serif;font-size:22px}.brand small{display:block;color:#b9c7df;font-size:11px;margin-top:2px}
-.back{color:#dce8ff;text-decoration:none;font-size:13px;border:1px solid #526783;padding:9px 13px;border-radius:999px}
-main{max-width:1120px;margin:0 auto;padding:42px 22px 70px}
-.eyebrow{text-transform:uppercase;letter-spacing:.13em;color:var(--accent);font-size:11px;font-weight:700}
-h1{font:600 clamp(30px,5vw,44px) Fraunces,serif;margin:8px 0 10px}.intro{color:var(--muted);max-width:650px;line-height:1.65;margin:0 0 30px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:16px}
-.college{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;min-height:236px;padding:22px 18px 18px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 24px #14294a0a;transition:transform .18s,border-color .18s;overflow:hidden}
-.college.available{cursor:pointer;text-decoration:none;color:inherit}.college.available:hover{transform:translateY(-3px);border-color:#70b6ad}
-.college.disabled{filter:grayscale(1);opacity:.52;cursor:not-allowed}
-.logo-box{width:112px;height:112px;border-radius:24px;background:#f5f7fa;border:1px solid #e8edf3;display:grid;place-items:center;padding:13px}
-.logo-box img{width:100%;height:100%;object-fit:contain}
-.college h2{font-size:15px;line-height:1.35;margin:0;font-weight:700}.college p{font-size:11px;color:var(--muted);margin:0;line-height:1.45}
-.status{margin-top:auto;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:#e8f5f2;border-radius:999px;padding:6px 10px}
-.disabled .status{color:#657080;background:#edf0f4}
-.arrow{position:absolute;right:17px;top:16px;color:#6c9f98;font-size:18px}
-.note{margin-top:24px;color:#748094;font-size:12px;line-height:1.6}
-@media(max-width:520px){main{padding:30px 16px 50px}header{padding:14px 16px}.brand strong{font-size:19px}.college{min-height:220px}}
+:root{--paper:#FAFAF7;--raised:#fff;--sunken:#F2F0E8;--ink:#1C1E1A;--soft:#5B5D53;--faint:#8A8C80;--rule:#E4E1D3;--strong:#D3CFBD;--green:#0E6B4F;--green-dark:#0A5340;--green-soft:#E4F1EA;--green-line:#BFDDCC;--amber:#9C6B14;--amber-soft:#F6ECD8;--mono:'IBM Plex Mono',monospace;--body:'Inter',sans-serif;--display:'Fraunces',Georgia,serif}
+*{box-sizing:border-box}html{min-height:100%;background:var(--paper)}body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font:15px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}.topbar{background:var(--raised);border-bottom:1px solid var(--rule)}.topbar-inner{max-width:1280px;margin:auto;padding:17px 28px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:13px;text-decoration:none}.brand img{width:40px;height:40px;border-radius:9px;object-fit:cover}.brand-name{font:600 22px var(--display);letter-spacing:-.01em}.brand-sub{font:10px var(--mono);letter-spacing:.08em;color:var(--faint);margin-top:1px}.back{font-size:12px;font-weight:600;text-decoration:none;color:var(--green-dark);background:var(--green-soft);border:1px solid var(--green-line);padding:8px 12px;border-radius:999px;white-space:nowrap}.back:hover{background:#d7eade}
+main{max-width:1224px;margin:auto;padding:42px 28px 62px}.eyebrow{font:600 10px var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--green)}h1{font:600 clamp(31px,5vw,43px)/1.12 var(--display);letter-spacing:-.025em;margin:8px 0 10px}.intro{max-width:680px;color:var(--soft);font-size:14px;line-height:1.7;margin:0}.section-rule{height:1px;background:var(--rule);margin:27px 0 20px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.section-head h2{font:600 16px var(--display);margin:0}.section-meta{font:10px var(--mono);color:var(--faint);text-transform:uppercase;letter-spacing:.07em}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.college{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:244px;padding:17px;background:var(--raised);border:1px solid var(--rule);border-radius:10px;box-shadow:0 1px 0 rgba(28,30,26,.04),0 1px 3px rgba(28,30,26,.05);overflow:hidden;transition:transform .16s,border-color .16s,box-shadow .16s}.college.available{text-decoration:none}.college.available:hover{transform:translateY(-2px);border-color:var(--green-line);box-shadow:0 5px 16px rgba(28,30,26,.08)}.college.disabled{background:#f8f7f2;opacity:.67}.logo-box{width:66px;height:66px;display:grid;place-items:center;background:var(--sunken);border:1px solid var(--rule);border-radius:9px;padding:8px;margin-bottom:17px}.logo-box img{width:100%;height:100%;object-fit:contain}.college h3{font-size:13px;line-height:1.4;font-weight:700;margin:0 0 3px;max-width:100%}.college p{font-size:11px;color:var(--faint);margin:0}.card-bottom{margin-top:auto;padding-top:17px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}.status{font:600 9px var(--mono);letter-spacing:.045em;text-transform:uppercase;color:var(--green-dark);background:var(--green-soft);border:1px solid var(--green-line);border-radius:4px;padding:5px 7px}.disabled .status{color:var(--faint);background:var(--sunken);border-color:var(--rule)}.arrow{font-size:17px;color:var(--green);line-height:1}.disabled .arrow{color:var(--faint)}.note{margin:17px 0 0;padding:12px 14px;border-left:2px solid var(--strong);background:#f5f3eb;color:var(--soft);font-size:11px;line-height:1.6}.foot{max-width:1224px;margin:0 auto;padding:17px 28px 25px;border-top:1px solid var(--rule);color:var(--faint);font:10px var(--mono);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.foot a{color:var(--green);font-weight:600;text-decoration:none}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.topbar-inner{padding:13px 16px}.brand img{width:36px;height:36px}.brand-name{font-size:20px}main{padding:30px 16px 42px}.grid{gap:10px}.college{min-height:224px;padding:13px}.logo-box{width:58px;height:58px;margin-bottom:13px}.college h3{font-size:12px}.foot{padding:15px 16px 22px}.section-head{align-items:flex-end}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header><div class="brand"><img src="/icons/icon-256x256.png" alt=""><div><strong>PYQ Atlas</strong><small>COLLEGE PAPER LIBRARY</small></div></div><a class="back" href="/">← Back to Atlas</a></header>
+<header class="topbar"><div class="topbar-inner">
+<a class="brand" href="/" aria-label="PYQ Atlas home"><img src="/icons/icon-256x256.png" alt=""><span><span class="brand-name">PYQ Atlas</span><span class="brand-sub" style="display:block">COLLEGE PAPER LIBRARY</span></span></a>
+<a class="back" href="/">← Back to Atlas</a>
+</div></header>
 <main>
 <div class="eyebrow">Past papers · Term exams · Practicals</div>
-<h1>Choose your college</h1>
-<p class="intro">Browse college-specific question papers by academic year and examination term, with theory and practical material in one place.</p>
+<h1>College paper library</h1>
+<p class="intro">Choose your medical college to browse its in-house question papers. Find papers by subject, examination term and year, then read or export them for revision.</p>
+<div class="section-rule"></div>
+<div class="section-head"><h2>Medical colleges</h2><span class="section-meta">Mumbai · Maharashtra</span></div>
 <section class="grid" aria-label="Colleges">
 <a class="college available" href="/native/paper-bank.html" aria-label="Open LTMMC papers">
-<span class="arrow">↗</span><span class="logo-box"><img src="https://upload.wikimedia.org/wikipedia/en/e/e4/Ltmmc_and_gh_logo.png" alt="LTMMC and General Hospital logo"></span>
-<h2>LTMMC &amp; General Hospital</h2><p>Sion, Mumbai</p><span class="status">Available · 38 papers</span>
+<span class="logo-box"><img src="https://upload.wikimedia.org/wikipedia/en/e/e4/Ltmmc_and_gh_logo.png" alt="LTMMC and General Hospital logo"></span><h3>LTMMC &amp; General Hospital</h3><p>Sion, Mumbai</p><span class="card-bottom"><span class="status">38 papers available</span><span class="arrow" aria-hidden="true">↗</span></span>
 </a>
-<div class="college disabled" aria-disabled="true"><span class="logo-box"><img src="https://upload.wikimedia.org/wikipedia/commons/f/fc/Logo_gsmc_my_creation.png" alt="Seth GS Medical College logo"></span><h2>Seth GS Medical College (KEM)</h2><p>Mumbai</p><span class="status">Coming soon</span></div>
-<div class="college disabled" aria-disabled="true"><span class="logo-box"><img src="https://gmcjjh.edu.in/wp-content/themes/wk-medical-theme/front_assets/images/logo.png" alt="Grant Medical College logo"></span><h2>Grant Government Medical College &amp; Sir JJ</h2><p>Mumbai</p><span class="status">Coming soon</span></div>
-<div class="college disabled" aria-disabled="true"><span class="logo-box"><img src="https://tnmcnair.edu.in/wp-content/themes/wk-medical-theme/front_assets/images/header/logoheader.png" alt="TNMC and BYL Nair logo"></span><h2>Topiwala National Medical College &amp; BYL Nair</h2><p>Mumbai</p><span class="status">Coming soon</span></div>
+<div class="college disabled" aria-disabled="true"><span class="logo-box"><img src="https://upload.wikimedia.org/wikipedia/commons/f/fc/Logo_gsmc_my_creation.png" alt="Seth GS Medical College logo"></span><h3>Seth GS Medical College (KEM)</h3><p>Parel, Mumbai</p><span class="card-bottom"><span class="status">Coming soon</span><span class="arrow">—</span></span></div>
+<div class="college disabled" aria-disabled="true"><span class="logo-box"><img src="https://gmcjjh.edu.in/wp-content/themes/wk-medical-theme/front_assets/images/logo.png" alt="Grant Medical College logo"></span><h3>Grant Government Medical College &amp; Sir JJ</h3><p>Byculla, Mumbai</p><span class="card-bottom"><span class="status">Coming soon</span><span class="arrow">—</span></span></div>
+<div class="college disabled" aria-disabled="true"><span class="logo-box"><img src="https://tnmcnair.edu.in/wp-content/themes/wk-medical-theme/front_assets/images/header/logoheader.png" alt="TNMC and BYL Nair logo"></span><h3>Topiwala National Medical College &amp; BYL Nair</h3><p>Mumbai Central, Mumbai</p><span class="card-bottom"><span class="status">Coming soon</span><span class="arrow">—</span></span></div>
 </section>
-<p class="note">Only LTMMC papers are currently available in this library. Other colleges are intentionally disabled until their papers are added.</p>
-<footer style="border-top:1px solid #dce3ec;padding:18px 22px;text-align:center;color:#748094;font-size:12px">PYQ Atlas · College paper library · <a href="https://instagram.com/adi.pocyte" target="_blank" rel="noopener" style="color:#167c72;text-decoration:none;font-weight:700">@adi.pocyte</a></footer>
+<p class="note">LTMMC currently has 38 collected in-house papers across Pathology, Microbiology and Pharmacology. Other college libraries will appear here as their papers are added.</p>
 </main>
+<footer class="foot"><span>PYQ Atlas · College paper library</span><span>Built by <a href="https://instagram.com/adi.pocyte" target="_blank" rel="noopener">@adi.pocyte</a></span></footer>
 </body>
 </html>
