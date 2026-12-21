@@ -167,7 +167,7 @@
       '</div>'+
       '<div style="position:absolute;left:90px;right:90px;bottom:58px;border-top:1px solid #e5e1d4;padding-top:28px;display:flex;justify-content:space-between;align-items:flex-start;font:10px Arial,sans-serif;color:#888a80">'+
         '<div><div style="letter-spacing:1px;margin-bottom:9px">WEBSITE</div><div style="font-size:13px;color:#087253">2nd-prof-grind.vercel.app</div></div>'+
-        '<div style="text-align:right"><div style="letter-spacing:1px;margin-bottom:9px">INSTAGRAM</div><div style="display:flex;align-items:center;justify-content:flex-end;gap:9px;font-size:13px;color:#20211e"><span style="display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:linear-gradient(35deg,#ffdc80,#f77737 38%,#e1306c 68%,#833ab4);color:#fff;font-size:16px">◎</span>@adi.pocyte</div></div>'+
+        '<div style="text-align:right"><div style="letter-spacing:1px;margin-bottom:9px">INSTAGRAM</div><div style="display:flex;align-items:center;justify-content:flex-end;gap:9px;font-size:13px;color:#20211e"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px;display:block"><defs><linearGradient id="atlas-ig-gradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffdc80"/><stop offset=".35" stop-color="#f77737"/><stop offset=".65" stop-color="#e1306c"/><stop offset="1" stop-color="#833ab4"/></linearGradient></defs><rect x="1" y="1" width="22" height="22" rx="6" fill="url(#atlas-ig-gradient)"/><rect x="6" y="6" width="12" height="12" rx="3.5" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="17" cy="7" r="1" fill="#fff"/></svg>@adi.pocyte</div></div>'+
       '</div>';
     document.body.appendChild(el);
     return el;
@@ -177,12 +177,17 @@
     var cover=buildAtlasCover();
     try{
       var logo=cover.querySelector('[data-cover-logo]');
-      if(!logo.complete||!logo.naturalWidth){
+      if(!logo.complete){
         await new Promise(function(resolve,reject){
-          logo.onload=resolve;logo.onerror=reject;
-          if(logo.complete&&logo.naturalWidth)resolve();
+          var timer=setTimeout(function(){cleanup();reject(new Error('Cover logo timed out'))},5000);
+          function cleanup(){clearTimeout(timer);logo.removeEventListener('load',onLoad);logo.removeEventListener('error',onError)}
+          function onLoad(){cleanup();resolve()}
+          function onError(){cleanup();reject(new Error('Cover logo failed to load'))}
+          logo.addEventListener('load',onLoad,{once:true});
+          logo.addEventListener('error',onError,{once:true});
         });
       }
+      if(!logo.naturalWidth)throw new Error('Cover logo is unavailable');
       var canvas=await html2canvas(cover,{scale:2,backgroundColor:'#fafaf7',useCORS:true,logging:false,width:794,height:1123,windowWidth:794});
       pdf.addImage(canvas.toDataURL('image/jpeg',.96),'JPEG',0,0,595.28,841.89,undefined,'FAST');
       /* Preserve the two clickable destinations from the supplied cover sample. */
