@@ -153,17 +153,7 @@
       var jsPDF=window.jspdf.jsPDF,pdf=new jsPDF({orientation:'portrait',unit:'pt',format:'a4',compress:true});
       for(var i=0;i<pages.length;i++){
         var c=await html2canvas(pages[i],{scale:2,backgroundColor:'#fff',useCORS:true,logging:false,windowWidth:794}),ctx=c.getContext('2d');
-        /* Small source attribution tucked into the bottom-right page corner. */
-        var pad=Math.round(c.width*.018),font=Math.max(11,Math.round(c.width*.009));
-        var credit='Downloaded from PYQ Atlas / 2nd Prof Grind';
-        var handle='Instagram  @adi.pocyte';
-        ctx.save();ctx.globalAlpha=.72;ctx.fillStyle='#52616b';
-        ctx.textAlign='right';ctx.textBaseline='bottom';
-        ctx.font='400 '+font+'px Arial';
-        ctx.fillText(credit,c.width-pad,c.height-pad-font*1.25);
-        ctx.font='600 '+font+'px Arial';
-        ctx.fillText(handle,c.width-pad,c.height-pad);
-        ctx.restore();
+        /* Attribution is already part of each visible .pb-page and is captured with it. */
         if(i)pdf.addPage();
         pdf.addImage(c.toDataURL('image/jpeg',.94),'JPEG',0,0,595.28,841.89,undefined,'FAST');
       }
