@@ -121,3 +121,19 @@ html,#paper-app,#paper-app *{-webkit-text-size-adjust:100%;text-size-adjust:100%
   #paper-app .pl-bar-in{padding:14px 28px 12px}
 }
 @media(prefers-reduced-motion:reduce){#paper-app{scroll-behavior:auto}#paper-app *{transition:none!important}}
+
+/* Mobile containment: no horizontal page or control scrolling. */
+html,body{max-width:100%;overflow-x:hidden}
+#paper-app{width:100%;max-width:100vw;overflow-x:hidden;overflow-y:auto}
+#paper-app .pb,#paper-app .pb-shell,#paper-app #paper-bank,
+#paper-app .pb-wrap,#paper-app .pb-wrap>main{min-width:0;max-width:100%;overflow-x:clip}
+#paper-app .pb-tabs{flex-wrap:wrap;overflow:visible;white-space:normal}
+#paper-app .pb-tabbtn{white-space:normal;max-width:100%}
+#paper-app .pl-seg{flex-wrap:wrap;overflow:visible}
+#paper-app .pl-seg button{white-space:normal}
+#paper-app .pb-paper-wrap,#paper-app .pb-paper,#paper-app .pb-page{max-width:100%;min-width:0}
+#paper-app .pb-page{overflow:hidden}
+@media(max-width:700px){
+  #paper-app .pb-tab{align-items:flex-start}
+  #paper-app .pb-download{margin-left:0}
+}
