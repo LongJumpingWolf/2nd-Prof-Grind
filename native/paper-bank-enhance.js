@@ -204,10 +204,11 @@
       if(!window.html2canvas||!window.jspdf)throw new Error('PDF tools unavailable');
       var jsPDF=window.jspdf.jsPDF,pdf=new jsPDF({orientation:'portrait',unit:'pt',format:'a4',compress:true});
       /* Cover rendering is optional. If it fails, continue with the student's paper. */
-      try{await addAtlasCover(pdf)}catch(coverError){console.warn('PYQ Atlas cover could not be added. Downloading paper without it.',coverError)}
+      var coverAdded=false;
+      try{coverAdded=await addAtlasCover(pdf)}catch(coverError){console.warn('PYQ Atlas cover could not be added. Downloading paper without it.',coverError)}
       for(var i=0;i<pages.length;i++){
         var c=await html2canvas(pages[i],{scale:2,backgroundColor:'#fff',useCORS:true,logging:false,windowWidth:794});
-        if(i||pdf.internal.getNumberOfPages()>0&&pdf.internal.getCurrentPageInfo().pageNumber>1)pdf.addPage();
+        if(i>0||coverAdded)pdf.addPage();
         pdf.addImage(c.toDataURL('image/jpeg',.94),'JPEG',0,0,595.28,841.89,undefined,'FAST');
       }
       /* If cover rendering failed, the initial jsPDF page is still the first paper page. */
