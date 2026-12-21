@@ -121,3 +121,21 @@ html,#paper-app,#paper-app *{-webkit-text-size-adjust:100%;text-size-adjust:100%
   #paper-app .pl-bar-in{padding:14px 28px 12px}
 }
 @media(prefers-reduced-motion:reduce){#paper-app{scroll-behavior:auto}#paper-app *{transition:none!important}}
+
+/* Small two-line attribution printed inside each paper's bottom-right margin. */
+#paper-app .pb-page{position:relative}
+#paper-app .pb-source-credit{
+  position:absolute;right:18px;bottom:13px;z-index:5;
+  display:flex;flex-direction:column;align-items:flex-end;gap:2px;
+  color:#52616b;font:500 8px/1.25 Arial,sans-serif;text-align:right;
+  pointer-events:auto;white-space:nowrap;
+}
+#paper-app .pb-source-site a,
+#paper-app .pb-source-handle{color:#52616b;text-decoration:none}
+#paper-app .pb-source-instagram{display:flex;align-items:center;gap:4px}
+#paper-app .pb-source-instagram>span{color:#68757d}
+#paper-app .pb-source-instagram svg{display:block;width:11px;height:11px}
+#paper-app .pb-source-handle{font-weight:700}
+@media(max-width:700px){
+  #paper-app .pb-source-credit{right:14px;bottom:11px;font-size:7px}
+}
