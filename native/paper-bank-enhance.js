@@ -153,10 +153,15 @@
       var jsPDF=window.jspdf.jsPDF,pdf=new jsPDF({orientation:'portrait',unit:'pt',format:'a4',compress:true});
       for(var i=0;i<pages.length;i++){
         var c=await html2canvas(pages[i],{scale:2,backgroundColor:'#fff',useCORS:true,logging:false,windowWidth:794}),ctx=c.getContext('2d');
-        ctx.save();ctx.globalAlpha=.12;ctx.fillStyle='#173b63';ctx.textAlign='center';
-        ctx.font='700 '+Math.max(22,Math.round(c.width*.035))+'px Arial';
-        ctx.translate(c.width/2,c.height/2);ctx.rotate(-Math.PI/4);
-        for(var y=-c.height;y<c.height*2;y+=Math.round(c.height*.23))for(var x=-c.width;x<c.width*2;x+=Math.round(c.width*.72))ctx.fillText('PYQ ATLAS \u2022 @adi.pocyte',x,y);
+        /* Small source credit in the bottom-right footer only; never overlay paper content. */
+        var pad=Math.round(c.width*.018),font=Math.max(12,Math.round(c.width*.014));
+        var credit='Downloaded from PYQ Atlas / 2nd Prof Grind';
+        var handle='Instagram  @adi.pocyte';
+        ctx.save();ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillStyle='#52616b';
+        ctx.font='500 '+font+'px Arial';
+        ctx.fillText(credit,c.width-pad,c.height-pad-font*1.35);
+        ctx.font='600 '+font+'px Arial';
+        ctx.fillText(handle,c.width-pad,c.height-pad);
         ctx.restore();
         if(i)pdf.addPage();
         pdf.addImage(c.toDataURL('image/jpeg',.94),'JPEG',0,0,595.28,841.89,undefined,'FAST');
