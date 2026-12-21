@@ -1,1 +1,176 @@
-(function(){const root=document.getElementById('paper-bank');if(!root)return;const top=root.querySelector('.pb-top'),controls=document.createElement('section');controls.className='pb-controls';controls.innerHTML='<label>Term <select id="pb-filter-term"><option value="all">All terms</option><option value="I Term">I Term</option><option value="II Term">II Term</option><option value="Prelims">Prelims</option></select></label><label>Year <select id="pb-filter-year"><option value="all">All years</option><option>2022</option><option>2023</option><option>2024</option><option>2025</option><option>2026</option></select></label><label class="pb-search-label">Search papers <input id="pb-filter-search" type="search" placeholder="Search a topic or question…" autocomplete="off"></label><span class="pb-result-count" id="pb-result-count" aria-live="polite">38 papers</span>';top.appendChild(controls);const articles=[...root.querySelectorAll('.pb-paper-wrap')],term=document.getElementById('pb-filter-term'),year=document.getElementById('pb-filter-year'),search=document.getElementById('pb-filter-search'),count=document.getElementById('pb-result-count'),links=[...root.querySelectorAll('.pb-toc a[href^="#pb-"]')];function apply(){const active=root.querySelector('.pb-tabbtn[aria-current="true"]'),subject=active?active.dataset.s:'pathology',t=term.value,y=year.value,q=search.value.trim().toLowerCase();let shown=0;articles.forEach(a=>{const ok=a.dataset.subject===subject&&(t==='all'||a.dataset.term===t)&&(y==='all'||a.dataset.year===y)&&(!q||a.textContent.toLowerCase().includes(q));a.hidden=!ok;if(ok)shown++;});links.forEach(l=>{const target=document.getElementById(l.getAttribute('href').slice(1));l.hidden=!target||target.hidden;});count.textContent=shown+' paper'+(shown===1?'':'s');}[term,year].forEach(e=>e.addEventListener('change',apply));search.addEventListener('input',apply);root.querySelectorAll('.pb-tabbtn').forEach(e=>e.addEventListener('click',()=>setTimeout(apply,0)));window.addEventListener('hashchange',()=>setTimeout(apply,0));articles.forEach(a=>{const tab=a.querySelector('.pb-tab');if(!tab)return;const b=document.createElement('button');b.type='button';b.className='pb-download';b.textContent='Download PDF';b.addEventListener('click',()=>download(a,b));tab.appendChild(b);});async function download(a,b){if(!window.html2canvas||!window.jspdf){b.textContent='PDF tools unavailable';return;}const pages=[...a.querySelectorAll('.pb-page')];if(!pages.length){b.textContent='Open this subject first';return;}const original=b.textContent;b.disabled=true;b.textContent='Preparing PDF…';try{const {jsPDF}=window.jspdf,pdf=new jsPDF({orientation:'portrait',unit:'pt',format:'a4',compress:true});for(let i=0;i<pages.length;i++){const c=await html2canvas(pages[i],{scale:2,backgroundColor:'#fff',useCORS:true,logging:false,windowWidth:794}),ctx=c.getContext('2d');ctx.save();ctx.globalAlpha=.12;ctx.fillStyle='#173b63';ctx.textAlign='center';ctx.font='700 '+Math.max(22,Math.round(c.width*.035))+'px Arial';ctx.translate(c.width/2,c.height/2);ctx.rotate(-Math.PI/4);for(let y=-c.height;y<c.height*2;y+=Math.round(c.height*.23))for(let x=-c.width;x<c.width*2;x+=Math.round(c.width*.72))ctx.fillText('PYQ ATLAS • @adi.pocyte',x,y);ctx.restore();if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.94),'JPEG',0,0,595.28,841.89,undefined,'FAST');}const label=a.querySelector('.pb-tab')?.innerText||'paper',safe=label.replace(/\s+/g,'-').replace(/[^a-z0-9-]/gi,'').slice(0,70);pdf.save('LTMMC-'+(safe||'paper')+'.pdf');b.textContent='Downloaded';setTimeout(()=>{b.textContent=original;b.disabled=false;},1800);}catch(e){console.error(e);b.textContent='Try again';b.disabled=false;}}apply();})();
+/* PYQ Atlas: LTMMC paper library behaviour.
+   Runs after paper-bank.js. Builds the subject and filter bar, filters papers,
+   keeps the index in sync while scrolling, and exports a paper as PDF. */
+(function(){
+  var root=document.getElementById('paper-bank');
+  if(!root)return;
+  var app=document.getElementById('paper-app')||document.documentElement;
+  var top=root.querySelector('.pb-top'),tabs=root.querySelector('.pb-tabs'),main=root.querySelector('main');
+  var articles=[].slice.call(root.querySelectorAll('.pb-paper-wrap'));
+  var state={term:'all',year:'all',q:''};
+
+  /* Eyebrow above the page title */
+  var h1=top&&top.querySelector('h1');
+  if(h1&&!top.querySelector('.pl-eyebrow')){
+    var eb=document.createElement('div');eb.className='pl-eyebrow';
+    eb.textContent='LTMMC & General Hospital \u00b7 Sion, Mumbai';top.insertBefore(eb,h1);
+  }
+
+  /* Filter options come from the papers themselves, so new years or terms appear automatically */
+  function uniq(k){var o=[];articles.forEach(function(a){var v=a.dataset[k];if(v&&o.indexOf(v)<0)o.push(v)});return o}
+  var order=['I Term','II Term','Prelims'],found=uniq('term');
+  var terms=order.filter(function(t){return found.indexOf(t)>-1}).concat(found.filter(function(t){return order.indexOf(t)<0}));
+  var years=uniq('year').sort(function(a,b){return b-a});
+
+  function seg(label,key,values){
+    var g=document.createElement('div');g.className='pl-fg';
+    var l=document.createElement('span');l.className='pl-fl';l.textContent=label;g.appendChild(l);
+    var s=document.createElement('div');s.className='pl-seg';s.setAttribute('role','group');s.setAttribute('aria-label',label);
+    [['all','All']].concat(values.map(function(v){return[v,v]})).forEach(function(p){
+      var b=document.createElement('button');b.type='button';b.textContent=p[1];b.dataset.v=p[0];
+      b.setAttribute('aria-pressed',p[0]==='all'?'true':'false');
+      b.addEventListener('click',function(){
+        state[key]=p[0];
+        [].forEach.call(s.children,function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+        apply();
+      });
+      s.appendChild(b);
+    });
+    g.appendChild(s);return g;
+  }
+
+  var bar=document.createElement('div');bar.className='pl-bar';
+  var inner=document.createElement('div');inner.className='pl-bar-in';
+  var filters=document.createElement('div');filters.className='pl-filters';
+  filters.appendChild(seg('Term','term',terms));
+  filters.appendChild(seg('Year','year',years));
+  var sw=document.createElement('label');sw.className='pl-search';
+  sw.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.7"/><path d="M10.6 10.6L14 14"/></svg>';
+  var search=document.createElement('input');search.type='search';search.placeholder='Search a topic or question';
+  search.setAttribute('aria-label','Search papers');search.autocomplete='off';sw.appendChild(search);filters.appendChild(sw);
+  var meta=document.createElement('div');meta.className='pl-meta';
+  var count=document.createElement('span');count.className='pl-count';count.setAttribute('aria-live','polite');
+  var clear=document.createElement('button');clear.type='button';clear.className='pl-clear';clear.textContent='Clear filters';clear.hidden=true;
+  meta.appendChild(count);meta.appendChild(clear);filters.appendChild(meta);
+  inner.appendChild(tabs);inner.appendChild(filters);bar.appendChild(inner);top.after(bar);
+
+  var empty=document.createElement('div');empty.className='pl-empty';empty.hidden=true;
+  empty.innerHTML='No papers match these filters.<button type="button">Clear filters</button>';
+  main.appendChild(empty);
+
+  function reset(){
+    state.term='all';state.year='all';state.q='';search.value='';
+    [].forEach.call(filters.querySelectorAll('.pl-seg'),function(s){[].forEach.call(s.children,function(b,i){b.setAttribute('aria-pressed',i===0?'true':'false')})});
+    apply();
+  }
+  clear.addEventListener('click',reset);
+  empty.querySelector('button').addEventListener('click',reset);
+  search.addEventListener('input',function(){state.q=search.value.trim().toLowerCase();apply()});
+
+  function activeSubject(){
+    var a=tabs.querySelector('.pb-tabbtn[aria-current="true"]');
+    return a?a.dataset.s:(articles[0]&&articles[0].dataset.subject);
+  }
+
+  function apply(){
+    var subject=activeSubject(),shown=0,total=0;
+    articles.forEach(function(a){
+      var inSubj=a.dataset.subject===subject;if(inSubj)total++;
+      var ok=inSubj&&(state.term==='all'||a.dataset.term===state.term)&&(state.year==='all'||a.dataset.year===state.year)&&(!state.q||a.textContent.toLowerCase().indexOf(state.q)>-1);
+      a.hidden=!ok;if(ok)shown++;
+    });
+    /* hide group headings with no visible papers */
+    [].forEach.call(root.querySelectorAll('.pb-grp'),function(g){
+      var n=g.nextElementSibling,any=false;
+      while(n&&!n.classList.contains('pb-grp')){if(n.classList.contains('pb-paper-wrap')&&!n.hidden)any=true;n=n.nextElementSibling}
+      g.hidden=!any;
+    });
+    /* index: hide links and headings for hidden papers */
+    [].forEach.call(root.querySelectorAll('.pb-toc'),function(toc){
+      var head=null,headHas=false;
+      function close(){if(head)head.hidden=!headHas}
+      [].forEach.call(toc.children,function(c){
+        if(c.classList.contains('pb-tg')){close();head=c;headHas=false}
+        else{var t=document.getElementById((c.getAttribute('href')||'').slice(1));var vis=!!t&&!t.hidden;c.hidden=!vis;if(vis)headHas=true}
+      });
+      close();
+    });
+    count.textContent=shown+' of '+total+' paper'+(total===1?'':'s');
+    empty.hidden=shown!==0;
+    clear.hidden=state.term==='all'&&state.year==='all'&&!state.q;
+    measure();
+  }
+
+  /* Sticky offsets used by the stylesheet */
+  function measure(){
+    var tb=app.querySelector('.pl-top');
+    app.style.setProperty('--pl-th',(tb?tb.offsetHeight:0)+'px');
+    app.style.setProperty('--pl-bh',(matchMedia('(min-width:980px)').matches?bar.offsetHeight:0)+'px');
+  }
+  window.addEventListener('resize',measure);
+
+  /* Follow the subject tab that paper-bank.js switches */
+  new MutationObserver(function(){setTimeout(apply,0)}).observe(tabs,{attributes:true,subtree:true,attributeFilter:['aria-current']});
+  window.addEventListener('hashchange',function(){setTimeout(apply,0)});
+
+  /* Index title, and close it after a tap on small screens */
+  var box=root.querySelector('.pb-toc-box'),sum=box&&box.querySelector('summary');
+  if(sum)sum.textContent='Jump to a paper';
+  if(box)box.addEventListener('click',function(e){
+    if(e.target.closest&&e.target.closest('.pb-toc a')&&!matchMedia('(min-width:980px)').matches)box.open=false;
+  });
+
+  /* Highlight the paper in view inside the index */
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        if(!en.isIntersecting)return;
+        var id=en.target.id;
+        [].forEach.call(root.querySelectorAll('.pb-toc a'),function(a){
+          var cur=a.getAttribute('href')==='#'+id;
+          if(cur)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');
+        });
+      });
+    },{root:app===document.documentElement?null:app,rootMargin:'-25% 0px -60% 0px'});
+    articles.forEach(function(a){io.observe(a)});
+  }
+
+  /* PDF export */
+  articles.forEach(function(a){
+    var tab=a.querySelector('.pb-tab');if(!tab||tab.querySelector('.pb-download'))return;
+    var b=document.createElement('button');b.type='button';b.className='pb-download';b.textContent='Download PDF';
+    b.addEventListener('click',function(){download(a,b)});tab.appendChild(b);
+  });
+
+  async function download(a,b){
+    if(!window.html2canvas||!window.jspdf){b.textContent='PDF tools unavailable';return}
+    var papers=[].slice.call(a.querySelectorAll('.pb-paper')),zs=papers.map(function(p){return[p,p.style.zoom]});
+    zs.forEach(function(z){z[0].style.zoom=1});
+    var pages=[].slice.call(a.querySelectorAll('.pb-page'));
+    if(!pages.length){zs.forEach(function(z){z[0].style.zoom=z[1]});b.textContent='Open this subject first';return}
+    var original='Download PDF';b.disabled=true;b.textContent='Preparing PDF';
+    try{
+      var jsPDF=window.jspdf.jsPDF,pdf=new jsPDF({orientation:'portrait',unit:'pt',format:'a4',compress:true});
+      for(var i=0;i<pages.length;i++){
+        var c=await html2canvas(pages[i],{scale:2,backgroundColor:'#fff',useCORS:true,logging:false,windowWidth:794}),ctx=c.getContext('2d');
+        ctx.save();ctx.globalAlpha=.12;ctx.fillStyle='#173b63';ctx.textAlign='center';
+        ctx.font='700 '+Math.max(22,Math.round(c.width*.035))+'px Arial';
+        ctx.translate(c.width/2,c.height/2);ctx.rotate(-Math.PI/4);
+        for(var y=-c.height;y<c.height*2;y+=Math.round(c.height*.23))for(var x=-c.width;x<c.width*2;x+=Math.round(c.width*.72))ctx.fillText('PYQ ATLAS \u2022 @adi.pocyte',x,y);
+        ctx.restore();
+        if(i)pdf.addPage();
+        pdf.addImage(c.toDataURL('image/jpeg',.94),'JPEG',0,0,595.28,841.89,undefined,'FAST');
+      }
+      var lab=(a.querySelector('.pb-tab')||{}).innerText||'paper',safe=lab.replace(/\s+/g,'-').replace(/[^a-z0-9-]/gi,'').slice(0,70);
+      pdf.save('LTMMC-'+(safe||'paper')+'.pdf');
+      zs.forEach(function(z){z[0].style.zoom=z[1]});
+      b.textContent='Downloaded';
+      setTimeout(function(){b.textContent=original;b.disabled=false},1800);
+    }catch(e){
+      console.error(e);zs.forEach(function(z){z[0].style.zoom=z[1]});
+      b.textContent='Try again';b.disabled=false;
+    }
+  }
+
+  apply();
+})();
