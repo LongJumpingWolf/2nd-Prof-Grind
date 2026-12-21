@@ -154,8 +154,14 @@
         var c=await html2canvas(pages[i],{scale:1.15,backgroundColor:'#fff',useCORS:true,logging:false,windowWidth:794});
         var ctx=c.getContext('2d');
         /* One discreet attribution footer; no repeated diagonal watermark. */
-        ctx.save();ctx.globalAlpha=.68;ctx.fillStyle='#52645b';ctx.textAlign='right';
-        ctx.font='10px Arial';ctx.fillText('Downloaded by PYQ Atlas  ·  ◎ @adi.pocyte',c.width-18,c.height-12);ctx.restore();
+        ctx.save();ctx.globalAlpha=.72;ctx.strokeStyle='#52645b';ctx.fillStyle='#52645b';ctx.lineWidth=1.4;
+        var fy=c.height-13,fx=c.width-18;
+        ctx.textAlign='right';ctx.font='10px Arial';ctx.fillText('@adi.pocyte',fx,fy);
+        var ix=fx-70,iy=fy-9;
+        ctx.beginPath();ctx.roundRect(ix,iy,11,11,3);ctx.stroke();
+        ctx.beginPath();ctx.arc(ix+5.5,iy+5.5,2.5,0,Math.PI*2);ctx.stroke();
+        ctx.beginPath();ctx.arc(ix+8.5,iy+2.5,.7,0,Math.PI*2);ctx.fill();
+        ctx.textAlign='left';ctx.fillText('Downloaded by PYQ Atlas',18,fy);ctx.restore();
         if(i)pdf.addPage();
         pdf.addImage(c.toDataURL('image/jpeg',.78),'JPEG',0,0,595.28,841.89,undefined,'FAST');
       }
