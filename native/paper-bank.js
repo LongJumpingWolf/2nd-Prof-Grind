@@ -179,6 +179,15 @@
       no.className = 'pb-pg-no';
       no.textContent = n > 1 ? 'Page ' + (idx + 1) + ' of ' + n : '';
       sheet.appendChild(no);
+
+      /* Visible source attribution on the paper itself, before PDF download. */
+      var credit = document.createElement('div');
+      credit.className = 'pb-source-credit';
+      credit.innerHTML = '<div class="pb-source-site">PYQ Atlas - <a href="https://2nd-prof-grind.vercel.app/" target="_blank" rel="noopener">2nd-prof-grind.vercel.app</a></div>' +
+        '<div class="pb-source-instagram"><span>by</span><a href="https://www.instagram.com/adi.pocyte/" target="_blank" rel="noopener" aria-label="Instagram @adi.pocyte">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pb-ig-gradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FFDC80"/><stop offset=".35" stop-color="#F77737"/><stop offset=".65" stop-color="#E1306C"/><stop offset="1" stop-color="#833AB4"/></linearGradient></defs><rect x="2" y="2" width="20" height="20" rx="6" fill="url(#pb-ig-gradient)"/><rect x="6.5" y="6.5" width="11" height="11" rx="3.2" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="12" cy="12" r="2.7" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="17.2" cy="6.9" r="1.05" fill="#fff"/></svg></a>' +
+        '<a class="pb-source-handle" href="https://www.instagram.com/adi.pocyte/" target="_blank" rel="noopener">@adi.pocyte</a></div>';
+      sheet.appendChild(credit);
       paper.appendChild(sheet);
       built.push(sheet);
     });
