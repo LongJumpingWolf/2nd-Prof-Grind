@@ -23,14 +23,19 @@
   var years=uniq('year').sort(function(a,b){return b-a});
 
   function seg(label,key,values){
-    var g=document.createElement('label');g.className='pl-fg pl-filter-select';
+    var g=document.createElement('div');g.className='pl-fg';
     var l=document.createElement('span');l.className='pl-fl';l.textContent=label;g.appendChild(l);
-    var s=document.createElement('select');s.className='pl-select';s.setAttribute('aria-label',label);
-    [['all','All '+label.toLowerCase()]].concat(values.map(function(v){return[v,v]})).forEach(function(p){
-      var o=document.createElement('option');o.value=p[0];o.textContent=p[1];s.appendChild(o);
+    var s=document.createElement('div');s.className='pl-seg';s.setAttribute('role','group');s.setAttribute('aria-label',label);
+    [['all','All']].concat(values.map(function(v){return[v,v]})).forEach(function(p){
+      var b=document.createElement('button');b.type='button';b.textContent=p[1];b.dataset.v=p[0];
+      b.setAttribute('aria-pressed',p[0]==='all'?'true':'false');
+      b.addEventListener('click',function(){
+        state[key]=p[0];
+        [].forEach.call(s.children,function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+        apply();
+      });
+      s.appendChild(b);
     });
-    s.value=state[key];
-    s.addEventListener('change',function(){state[key]=s.value;apply()});
     g.appendChild(s);return g;
   }
 
@@ -55,7 +60,7 @@
 
   function reset(){
     state.term='all';state.year='all';state.q='';search.value='';
-    [].forEach.call(filters.querySelectorAll('.pl-select'),function(s){s.value='all'});
+    [].forEach.call(filters.querySelectorAll('.pl-seg'),function(s){[].forEach.call(s.children,function(b,i){b.setAttribute('aria-pressed',i===0?'true':'false')})});
     apply();
   }
   clear.addEventListener('click',reset);
@@ -72,7 +77,7 @@
     articles.forEach(function(a){
       var inSubj=a.dataset.subject===subject;if(inSubj)total++;
       var ok=inSubj&&(state.term==='all'||a.dataset.term===state.term)&&(state.year==='all'||a.dataset.year===state.year)&&(!state.q||a.textContent.toLowerCase().indexOf(state.q)>-1);
-      a.hidden=!ok;if(ok)shown++;
+      if(inSubj){a.hidden=!ok;if(ok)shown++}
     });
     /* hide group headings with no visible papers */
     [].forEach.call(root.querySelectorAll('.pb-grp'),function(g){
@@ -140,35 +145,30 @@
   async function download(a,b){
     if(!window.html2canvas||!window.jspdf){b.textContent='PDF tools unavailable';return}
     var papers=[].slice.call(a.querySelectorAll('.pb-paper')),zs=papers.map(function(p){return[p,p.style.zoom]});
+    zs.forEach(function(z){z[0].style.zoom=1});
     var pages=[].slice.call(a.querySelectorAll('.pb-page'));
-    if(!pages.length){b.textContent='Open this subject first';return}
+    if(!pages.length){zs.forEach(function(z){z[0].style.zoom=z[1]});b.textContent='Open this subject first';return}
     var original='Download PDF';b.disabled=true;b.textContent='Preparing PDF';
     try{
       var jsPDF=window.jspdf.jsPDF,pdf=new jsPDF({orientation:'portrait',unit:'pt',format:'a4',compress:true});
       for(var i=0;i<pages.length;i++){
-        var c=await html2canvas(pages[i],{scale:1.15,backgroundColor:'#fff',useCORS:true,logging:false,windowWidth:794});
-        var ctx=c.getContext('2d');
-        /* One discreet attribution footer; no repeated diagonal watermark. */
-        ctx.save();ctx.globalAlpha=.72;ctx.strokeStyle='#52645b';ctx.fillStyle='#52645b';ctx.lineWidth=1.4;
-        var fy=c.height-13,fx=c.width-18;
-        ctx.textAlign='right';ctx.font='10px Arial';ctx.fillText('@adi.pocyte',fx,fy);
-        var ix=fx-70,iy=fy-9;
-        ctx.beginPath();ctx.roundRect(ix,iy,11,11,3);ctx.stroke();
-        ctx.beginPath();ctx.arc(ix+5.5,iy+5.5,2.5,0,Math.PI*2);ctx.stroke();
-        ctx.beginPath();ctx.arc(ix+8.5,iy+2.5,.7,0,Math.PI*2);ctx.fill();
-        ctx.textAlign='left';ctx.fillText('Downloaded by PYQ Atlas',18,fy);ctx.restore();
+        var c=await html2canvas(pages[i],{scale:2,backgroundColor:'#fff',useCORS:true,logging:false,windowWidth:794}),ctx=c.getContext('2d');
+        ctx.save();ctx.globalAlpha=.12;ctx.fillStyle='#173b63';ctx.textAlign='center';
+        ctx.font='700 '+Math.max(22,Math.round(c.width*.035))+'px Arial';
+        ctx.translate(c.width/2,c.height/2);ctx.rotate(-Math.PI/4);
+        for(var y=-c.height;y<c.height*2;y+=Math.round(c.height*.23))for(var x=-c.width;x<c.width*2;x+=Math.round(c.width*.72))ctx.fillText('PYQ ATLAS \u2022 @adi.pocyte',x,y);
+        ctx.restore();
         if(i)pdf.addPage();
-        pdf.addImage(c.toDataURL('image/jpeg',.78),'JPEG',0,0,595.28,841.89,undefined,'FAST');
+        pdf.addImage(c.toDataURL('image/jpeg',.94),'JPEG',0,0,595.28,841.89,undefined,'FAST');
       }
       var lab=(a.querySelector('.pb-tab')||{}).innerText||'paper',safe=lab.replace(/\s+/g,'-').replace(/[^a-z0-9-]/gi,'').slice(0,70);
       pdf.save('LTMMC-'+(safe||'paper')+'.pdf');
+      zs.forEach(function(z){z[0].style.zoom=z[1]});
       b.textContent='Downloaded';
       setTimeout(function(){b.textContent=original;b.disabled=false},1800);
     }catch(e){
-      console.error(e);b.textContent='Try again';b.disabled=false;
-    }finally{
-      /* Always restore the on-screen paper scale, including when export fails. */
-      zs.forEach(function(z){z[0].style.zoom=z[1]});
+      console.error(e);zs.forEach(function(z){z[0].style.zoom=z[1]});
+      b.textContent='Try again';b.disabled=false;
     }
   }
 
