@@ -158,3 +158,10 @@ html,body{max-width:100%;overflow-x:hidden}
  #paper-app .pl-search{grid-column:1/-1}
  #paper-app .pl-meta{grid-column:1/-1}
 }
+
+/* Subject picker stays as a tidy two-column grid on narrow screens. */
+@media(max-width:700px){
+ #paper-app .pb-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:2px 0 14px}
+ #paper-app .pb-tabbtn{width:100%;justify-content:space-between;min-width:0;padding:10px 12px;font-size:12px;line-height:1.25}
+ #paper-app .pb-tabbtn em{flex:none}
+}
