@@ -142,22 +142,76 @@
     b.addEventListener('click',function(){download(a,b)});tab.appendChild(b);
   });
 
+  function buildAtlasCover(){
+    var el=document.createElement('section');
+    el.setAttribute('aria-hidden','true');
+    el.style.cssText='position:fixed;left:-10000px;top:0;width:794px;height:1123px;box-sizing:border-box;background:#fafaf7;color:#20211e;font-family:Arial,sans-serif;padding:86px 90px 64px;z-index:-1;overflow:hidden';
+    el.innerHTML=
+      '<div style="text-align:center;padding-top:58px">'+
+        '<img data-cover-logo src="/icons/pyq-atlas-source-1920x1920.png" alt="" style="width:92px;height:92px;object-fit:contain;border-radius:18px;display:block;margin:0 auto 20px">'+
+        '<div style="font:700 34px Georgia,serif;letter-spacing:-.5px">PYQ Atlas</div>'+
+        '<div style="width:52px;height:3px;background:#087253;margin:38px auto 38px"></div>'+
+        '<div style="font:700 36px/1.25 Georgia,serif">Thank you for downloading.</div>'+
+      '</div>'+
+      '<div style="margin-top:126px">'+
+        '<div style="font:700 10px Arial,sans-serif;letter-spacing:2px;color:#898b80;margin-bottom:22px">WHAT YOU WILL FIND ON PYQ ATLAS</div>'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:46px;row-gap:26px;font:14px/1.5 Arial,sans-serif;color:#5e6059">'+
+          '<div><b style="display:block;color:#20211e;margin-bottom:3px"><i style="color:#087253;font-style:normal">•</i> &nbsp;MUHS question bank</b>Subject-wise and chapter-wise previous-year questions for Pathology, Microbiology and Pharmacology.</div>'+
+          '<div><b style="display:block;color:#20211e;margin-bottom:3px"><i style="color:#087253;font-style:normal">•</i> &nbsp;Repeated questions</b>See which questions and topics keep coming back, so you can prioritise.</div>'+
+          '<div><b style="display:block;color:#20211e;margin-bottom:3px"><i style="color:#087253;font-style:normal">•</i> &nbsp;LAQ, SAQ and MCQ</b>Filter questions by the exam format you are preparing for.</div>'+
+          '<div><b style="display:block;color:#20211e;margin-bottom:3px"><i style="color:#087253;font-style:normal">•</i> &nbsp;Search and filters</b>Search by topic, browse in textbook order, sort by repetition or filter by year.</div>'+
+          '<div><b style="display:block;color:#20211e;margin-bottom:3px"><i style="color:#087253;font-style:normal">•</i> &nbsp;LTMMC paper library</b>Internal, term and college papers, organised by subject and year. Search and download.</div>'+
+          '<div><b style="display:block;color:#20211e;margin-bottom:3px"><i style="color:#087253;font-style:normal">•</i> &nbsp;Revision tracking</b>Mark questions as reviewed and keep track of your progress.</div>'+
+        '</div>'+
+        '<div style="margin-top:28px;font:12px Arial,sans-serif;color:#898b80">Made primarily for Second Year MBBS students of LTMMC, Sion, Mumbai.</div>'+
+      '</div>'+
+      '<div style="position:absolute;left:90px;right:90px;bottom:58px;border-top:1px solid #e5e1d4;padding-top:28px;display:flex;justify-content:space-between;align-items:flex-start;font:10px Arial,sans-serif;color:#888a80">'+
+        '<div><div style="letter-spacing:1px;margin-bottom:9px">WEBSITE</div><div style="font-size:13px;color:#087253">2nd-prof-grind.vercel.app</div></div>'+
+        '<div style="text-align:right"><div style="letter-spacing:1px;margin-bottom:9px">INSTAGRAM</div><div style="display:flex;align-items:center;justify-content:flex-end;gap:9px;font-size:13px;color:#20211e"><span style="display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:linear-gradient(35deg,#ffdc80,#f77737 38%,#e1306c 68%,#833ab4);color:#fff;font-size:16px">◎</span>@adi.pocyte</div></div>'+
+      '</div>';
+    document.body.appendChild(el);
+    return el;
+  }
+
+  async function addAtlasCover(pdf){
+    var cover=buildAtlasCover();
+    try{
+      var logo=cover.querySelector('[data-cover-logo]');
+      if(!logo.complete||!logo.naturalWidth){
+        await new Promise(function(resolve,reject){
+          logo.onload=resolve;logo.onerror=reject;
+          if(logo.complete&&logo.naturalWidth)resolve();
+        });
+      }
+      var canvas=await html2canvas(cover,{scale:2,backgroundColor:'#fafaf7',useCORS:true,logging:false,width:794,height:1123,windowWidth:794});
+      pdf.addImage(canvas.toDataURL('image/jpeg',.96),'JPEG',0,0,595.28,841.89,undefined,'FAST');
+      /* Preserve the two clickable destinations from the supplied cover sample. */
+      pdf.link(68.25,783.75,118.5,18.75,{url:'https://2nd-prof-grind.vercel.app/'});
+      pdf.link(444.75,783.75,82.5,18.75,{url:'https://www.instagram.com/adi.pocyte/'});
+      return true;
+    }finally{
+      if(cover.parentNode)cover.parentNode.removeChild(cover);
+    }
+  }
+
   async function download(a,b){
-    if(!window.html2canvas||!window.jspdf){b.textContent='PDF tools unavailable';return}
     var papers=[].slice.call(a.querySelectorAll('.pb-paper')),zs=papers.map(function(p){return[p,p.style.zoom]});
     zs.forEach(function(z){z[0].style.zoom=1});
     var pages=[].slice.call(a.querySelectorAll('.pb-page'));
     if(!pages.length){zs.forEach(function(z){z[0].style.zoom=z[1]});b.textContent='Open this subject first';return}
     var original='Download PDF';b.disabled=true;b.textContent='Preparing PDF';
     try{
+      if(!window.html2canvas||!window.jspdf)throw new Error('PDF tools unavailable');
       var jsPDF=window.jspdf.jsPDF,pdf=new jsPDF({orientation:'portrait',unit:'pt',format:'a4',compress:true});
+      /* Cover rendering is optional. If it fails, continue with the student's paper. */
+      try{await addAtlasCover(pdf)}catch(coverError){console.warn('PYQ Atlas cover could not be added. Downloading paper without it.',coverError)}
       for(var i=0;i<pages.length;i++){
-        var c=await html2canvas(pages[i],{scale:2,backgroundColor:'#fff',useCORS:true,logging:false,windowWidth:794}),ctx=c.getContext('2d');
-        /* Attribution is already part of each visible .pb-page and is captured with it. */
-        if(i)pdf.addPage();
+        var c=await html2canvas(pages[i],{scale:2,backgroundColor:'#fff',useCORS:true,logging:false,windowWidth:794});
+        if(i||pdf.internal.getNumberOfPages()>0&&pdf.internal.getCurrentPageInfo().pageNumber>1)pdf.addPage();
         pdf.addImage(c.toDataURL('image/jpeg',.94),'JPEG',0,0,595.28,841.89,undefined,'FAST');
       }
-      var lab=(a.querySelector('.pb-tab')||{}).innerText||'paper',safe=lab.replace(/\s+/g,'-').replace(/[^a-z0-9-]/gi,'').slice(0,70);
+      /* If cover rendering failed, the initial jsPDF page is still the first paper page. */
+      var lab=(a.querySelector('.pb-tab')||{}).innerText||'paper',safe=lab.replace(/\\s+/g,'-').replace(/[^a-z0-9-]/gi,'').slice(0,70);
       pdf.save('LTMMC-'+(safe||'paper')+'.pdf');
       zs.forEach(function(z){z[0].style.zoom=z[1]});
       b.textContent='Downloaded';
