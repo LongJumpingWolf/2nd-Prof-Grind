@@ -23,19 +23,14 @@
   var years=uniq('year').sort(function(a,b){return b-a});
 
   function seg(label,key,values){
-    var g=document.createElement('div');g.className='pl-fg';
+    var g=document.createElement('label');g.className='pl-fg pl-filter-select';
     var l=document.createElement('span');l.className='pl-fl';l.textContent=label;g.appendChild(l);
-    var s=document.createElement('div');s.className='pl-seg';s.setAttribute('role','group');s.setAttribute('aria-label',label);
-    [['all','All']].concat(values.map(function(v){return[v,v]})).forEach(function(p){
-      var b=document.createElement('button');b.type='button';b.textContent=p[1];b.dataset.v=p[0];
-      b.setAttribute('aria-pressed',p[0]==='all'?'true':'false');
-      b.addEventListener('click',function(){
-        state[key]=p[0];
-        [].forEach.call(s.children,function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
-        apply();
-      });
-      s.appendChild(b);
+    var s=document.createElement('select');s.className='pl-select';s.setAttribute('aria-label',label);
+    [['all','All '+label.toLowerCase()]].concat(values.map(function(v){return[v,v]})).forEach(function(p){
+      var o=document.createElement('option');o.value=p[0];o.textContent=p[1];s.appendChild(o);
     });
+    s.value=state[key];
+    s.addEventListener('change',function(){state[key]=s.value;apply()});
     g.appendChild(s);return g;
   }
 
@@ -60,7 +55,7 @@
 
   function reset(){
     state.term='all';state.year='all';state.q='';search.value='';
-    [].forEach.call(filters.querySelectorAll('.pl-seg'),function(s){[].forEach.call(s.children,function(b,i){b.setAttribute('aria-pressed',i===0?'true':'false')})});
+    [].forEach.call(filters.querySelectorAll('.pl-select'),function(s){s.value='all'});
     apply();
   }
   clear.addEventListener('click',reset);
